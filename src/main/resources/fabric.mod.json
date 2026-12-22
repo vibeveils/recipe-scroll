@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "recipescroll",
+	"version": "${version}",
+	"name": "Recipe Scroll",
+	"description": "Jump straight to the recipe book search, and scroll through its pages and tabs with the mouse wheel.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.recipescroll.RecipeScrollClient"]
+	},
+	"mixins": ["recipescroll.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
