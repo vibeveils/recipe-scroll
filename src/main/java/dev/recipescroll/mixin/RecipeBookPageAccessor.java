@@ -1,6 +1,5 @@
 package dev.recipescroll.mixin;
 
-import net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -16,9 +15,6 @@ public interface RecipeBookPageAccessor {
 
 	@Accessor("totalPages")
 	int recipescroll$getTotalPages();
-
-	@Accessor("overlay")
-	OverlayRecipeComponent recipescroll$getOverlay();
 
 	@Invoker("updateButtonsForPage")
 	void recipescroll$refresh();

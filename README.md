@@ -1,6 +1,6 @@
 # Recipe Scroll
 
-Client-side Fabric mod for Minecraft 26.3. Needs Fabric Loader 0.19.5+ and Fabric API.
+Client-side Fabric mod for Minecraft 26.4 and 26.4.1. Needs Fabric Loader 0.20.1+ and Fabric API.
 
 | Control | What it does |
 | --- | --- |
@@ -11,6 +11,9 @@ Client-side Fabric mod for Minecraft 26.3. Needs Fabric Loader 0.19.5+ and Fabri
 
 R can be changed under Options > Controls > Key Binds > Inventory. It does nothing from the world in Creative,
 because the Creative inventory has no recipe book.
+
+Minecraft 26.4 added its own R shortcut, *Repeat Recipe or Trade*. While both are on R, Recipe Scroll's wins in
+recipe book screens; move either one in Key Binds to use both.
 
 ## Building
 

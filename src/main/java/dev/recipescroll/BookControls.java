@@ -1,8 +1,5 @@
 package dev.recipescroll;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.recipescroll.mixin.AbstractRecipeBookScreenAccessor;
 import dev.recipescroll.mixin.ImageButtonAccessor;
@@ -12,10 +9,12 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -51,7 +50,10 @@ final class BookControls {
 			return;
 		}
 
-		searchBox.setFocused(true);
+		// Focus runs screen -> book -> search box; keys only arrive if the whole chain is set.
+		book.closeOverlay();
+		book.setFocused(searchBox);
+		screen.setFocused(book);
 		searchBox.moveCursorToStart(false);
 		searchBox.moveCursorToEnd(true);
 	}
@@ -80,16 +82,17 @@ final class BookControls {
 			return false;
 		}
 
-		List<RecipeBookTabButton> tabs = visibleTabs();
+		TabNavigationBar tabBar = access.recipescroll$getTabBar();
 
-		for (RecipeBookTabButton tab : tabs) {
-			if (contains(tab.getX(), tab.getY(), tab.getWidth(), tab.getHeight(), mouseX, mouseY)) {
-				turnTab(tabs, tabWheel.add(vertical));
+		for (GuiEventListener child : tabBar.children()) {
+			if (child instanceof AbstractWidget tab
+					&& contains(tab.getX(), tab.getY(), tab.getWidth(), tab.getHeight(), mouseX, mouseY)) {
+				turnTab(tabBar, tabWheel.add(vertical));
 				return true;
 			}
 		}
 
-		if (contains(access.recipescroll$getLeft(), access.recipescroll$getTop(),
+		if (contains(book.getX(), book.getY(),
 				RecipeBookComponent.IMAGE_WIDTH, RecipeBookComponent.IMAGE_HEIGHT, mouseX, mouseY)) {
 			turnPage(pageWheel.add(vertical));
 			return true;
@@ -102,7 +105,7 @@ final class BookControls {
 		RecipeBookPageAccessor page = (RecipeBookPageAccessor) access.recipescroll$getPage();
 
 		// The recipe variants popup belongs to an item on the current page, so stay put while it is open.
-		if (step == 0 || page.recipescroll$getOverlay().isVisible()) {
+		if (step == 0 || access.recipescroll$getOverlay().isVisible()) {
 			return;
 		}
 
@@ -114,30 +117,21 @@ final class BookControls {
 		}
 	}
 
-	private void turnTab(List<RecipeBookTabButton> tabs, int step) {
-		int selected = tabs.indexOf(access.recipescroll$getSelectedTab());
+	/** Tabs without any unlocked recipes are never added to the bar, so every tab in it can be selected. */
+	private void turnTab(TabNavigationBar tabBar, int step) {
+		TabButton current = tabBar.currentTabButton();
+		int selected = current == null ? -1 : tabBar.children().indexOf(current);
 		int target = selected + step;
 
-		if (step != 0 && selected >= 0 && target >= 0 && target < tabs.size()) {
-			tabs.get(target).onPress(keyPress());
+		// The variants popup belongs to an item in the current tab, so stay put while it is open.
+		if (step != 0 && selected >= 0 && target >= 0 && target < tabBar.getTabs().size()
+				&& !access.recipescroll$getOverlay().isVisible()) {
+			tabBar.selectTab(target, false);
 		}
-	}
-
-	/** Tabs without any unlocked recipes are hidden by the game and skipped here. */
-	private List<RecipeBookTabButton> visibleTabs() {
-		List<RecipeBookTabButton> visible = new ArrayList<>();
-
-		for (RecipeBookTabButton tab : access.recipescroll$getTabs()) {
-			if (tab.visible) {
-				visible.add(tab);
-			}
-		}
-
-		return visible;
 	}
 
 	private static KeyEvent keyPress() {
-		return new KeyEvent(InputConstants.KEY_RETURN, 0, 0);
+		return new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
 	}
 
 	private static boolean contains(int left, int top, int width, int height, double x, double y) {
